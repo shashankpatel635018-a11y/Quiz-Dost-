@@ -1,0 +1,187 @@
+<doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2457d6">
+<title>Quiz Dost</title>
+<style>
+:root{--blue:#2457d6;--ink:#17233d;--muted:#65718a;--bg:#f4f7ff;--line:#e3e9f5}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(130deg,#2457d6,#633ed5);color:white;padding:24px 18px 34px;border-radius:0 0 26px 26px}
+.wrap{max-width:760px!;margin:auto;padding:0 16px}header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;font-size:25px;letter-spacing:.2px}.tag{font-size:13px;opacity:.9}header h1{font-size:26px;line-height:1.2;margin:25px 0 8px}header p{margin:0;opacity:.9}
+main{margin-top:-16px;padding-bottom:40px}.profile{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:14px;box-shadow:0 5px 18px #233d7210}.profile-row{display:flex;gap:8px;align-items:center;margin-top:8px}.profile input{min-width:0;flex:1;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit}.profile button{background:#edf2ff;color:var(--blue)}.welcome{font-weight:750;color:var(--blue);margin-bottom:4px}.history-list{display:grid;gap:8px}.history-item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}.history-item strong{color:var(--blue)}.history-item small{display:block;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat,.panel,.subject{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 5px 18px #233d7210}
+.stat b{display:block;font-size:22px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}
+h2{font-size:19px;margin:24px 0 12px}.subjects{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.subject{cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:.15s}.subject:hover{border-color:var(--blue);transform:translateY(-2px)}
+.subject .emoji{font-size:25px}.subject strong{display:block;margin:8px 0 2px}.subject small{color:var(--muted)}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font:600 14px inherit}
+.primary{background:var(--blue);color:white;width:100%;margin-top:14px}.secondary{background:#edf2ff;color:var(--blue)}
+#quiz{display:none}.progress{height:8px;background:#e9eef9;border-radius:20px;overflow:hidden;margin:14px 0 20px}.bar{height:100%;background:var(--blue);width:0;transition:.2s}
+.timer-wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 8px;font-weight:700;color:var(--blue)}.timer-track{height:8px;background:#e9eef9;border-radius:20px;overflow:hidden;margin-bottom:14px}.timer-fill{height:100%;width:100%;background:#15945c;transition:width 1s linear}.timer-fill.low{background:#d54a4a}.question{font-size:20px;font-weight:750;line-height:1.4;margin:12px 0 18px}.option{display:block;width:100%;text-align:left;background:white;border:1px solid var(--line);margin:10px 0;padding:14px;border-radius:13px;color:var(--ink);font-size:15px}.option.selected{border:2px solid var(--blue);background:#f0f4ff}.option.correct{border:2px solid #15945c;background:#edfff5}.option.wrong{border:2px solid #d54a4a;background:#fff1f1}
+.feedback{min-height:24px;color:var(--muted);font-size:14px;margin:12px 0}.row{display:flex;gap:10px}.row button{flex:1}.muted{color:var(--muted);font-size:13px}
+#result{display:none;text-align:center}.score{font-size:48px;font-weight:850;color:var(--blue);margin:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.subjects{grid-template-columns:repeat(4,1fr)}header{padding-top:30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">📘 Quiz Dost</div><div class="tag">पढ़ो • अभ्यास करो • आगे बढ़ो</div></div><div>🇮🇳 हिंदी</div></div>
+ <h1>आज क्या सीखना है?</h1><p>एक छोटा टेस्ट चुनो और अपनी तैयारी परखो।</p>
+</div></header>
+<main class="wrap">
+ <section id="home">
+   <div class="profile">
+   <div class="welcome" id="welcome">नमस्ते! 👋 अपना नाम लिखें</div>
+   <div class="muted">अपनी प्रोफाइल बनाएं</div>
+   <div class="profile-row">
+    <input id="studentName" maxlength="24" placeholder="अपना नाम लिखें" aria-label="अपना नाम लिखें">
+    <button onclick="saveProfile()">सेव करें</button>
+   </div>
+  </div>
+  <div class="stats">
+   <div class="stat"><b id="attempts">0</b><span>टेस्ट पूरे किए</span></div>
+   <div class="stat"><b id="best">0%</b><span>सबसे अच्छा स्कोर</span></div>
+  </div>
+  <h2>एक विषय चुनें</h2>
+  <div class="subjects" id="subjects"></div>
+  <p class="muted">हर विषय में 20 अभ्यास प्रश्न दिए गए हैं।</p>
+   <h2>🏆 Leaderboard - टॉप 10</h2>
+<div class="history-list" id="leaderboard"></div>
+
+<h2>📊 Score History</h2>
+<div class="history-list" id="scoreHistory"></div>
+ </section>
+ <section id="quiz" class="panel">
+  <div class="row" style="justify-content:space-between;align-items:center"><button class="secondary" onclick="goHome()">← विषय</button><span class="muted" id="counter"></span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="muted" id="category"></div><div class="timer-wrap"><span>⏱️ समय बाकी</span><span id="timerText">15 सेकंड</span></div><div class="timer-track"><div class="timer-fill" id="timerBar"></div></div><div class="question" id="question"></div>
+  <div id="options"></div><div class="feedback" id="feedback"></div>
+  <button class="primary" id="next" onclick="nextQuestion()" disabled>अगला प्रश्न</button>
+ </section>
+ <section id="result" class="panel">
+  <div style="font-size:40px">🎉</div><h2>टेस्ट पूरा हुआ!</h2><div class="score" id="score"></div><p id="resultText"></p>
+  <button class="primary" onclick="goHome()">दूसरा टेस्ट चुनें</button>
+ </section>
+</main>
+<footer>Quiz Dost • सीखने के अभ्यास के लिए डेमो ऐप</footer>
+<script>
+const data={
+ "सामान्य ज्ञान":[
+  {q:"भारत की राजधानी क्या है?",o:["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],a:1},
+  {q:"भारत का राष्ट्रीय पशु कौन-सा है?",o:["हाथी","शेर","बाघ","मोर"],a:2},
+  {q:"भारत का संविधान कब लागू हुआ?",o:["15 अगस्त 1947","26 जनवरी 1950","2 अक्टूबर 1950","26 नवंबर 1949"],a:1},
+  {q:"भारत का राष्ट्रीय गान किसने लिखा?",o:["प्रेमचंद","रवीन्द्रनाथ टैगोर","बंकिमचंद्र चट्टोपाध्याय","महात्मा गांधी"],a:1},
+  {q:"भारत की मुद्रा क्या है?",o:["डॉलर","येन","रुपया","पाउंड"],a:2},
+  {q:"ताजमहल किस शहर में है?",o:["जयपुर","आगरा","दिल्ली","लखनऊ"],a:1},
+  {q:"भारत का स्वतंत्रता दिवस कब मनाया जाता है?",o:["26 जनवरी","15 अगस्त","2 अक्टूबर","14 नवंबर"],a:1},
+  {q:"क्षेत्रफल के अनुसार भारत का सबसे बड़ा राज्य कौन-सा है?",o:["उत्तर प्रदेश","मध्य प्रदेश","राजस्थान","महाराष्ट्र"],a:2},
+  {q:"भारत के पहले प्रधानमंत्री कौन थे?",o:["सरदार पटेल","जवाहरलाल नेहरू","डॉ. राजेंद्र प्रसाद","लाल बहादुर शास्त्री"],a:1},
+  {q:"गेटवे ऑफ इंडिया कहाँ स्थित है?",o:["मुंबई","चेन्नई","कोच्चि","कोलकाता"],a:0},
+  {q:"विश्व पर्यावरण दिवस कब मनाया जाता है?",o:["5 जून","21 जून","1 मई","10 दिसंबर"],a:0},
+  {q:"सौरमंडल का सबसे बड़ा ग्रह कौन-सा है?",o:["पृथ्वी","मंगल","बृहस्पति","शुक्र"],a:2},
+  {q:"भारत का राष्ट्रीय फूल कौन-सा है?",o:["गुलाब","कमल","गेंदा","चमेली"],a:1},
+  {q:"कुतुब मीनार किस शहर में है?",o:["आगरा","दिल्ली","भोपाल","पटना"],a:1},
+  {q:"विश्व स्वास्थ्य संगठन का संक्षिप्त नाम क्या है?",o:["WHO","UNESCO","UNICEF","WTO"],a:0},
+  {q:"भारत का गणतंत्र दिवस कब होता है?",o:["15 अगस्त","26 जनवरी","5 सितंबर","14 नवंबर"],a:1},
+  {q:"किस ग्रह को लाल ग्रह कहा जाता है?",o:["बुध","शुक्र","मंगल","शनि"],a:2},
+  {q:"जापान की राजधानी क्या है?",o:["बीजिंग","सियोल","टोक्यो","बैंकॉक"],a:2},
+  {q:"भारत का राष्ट्रीय पक्षी कौन-सा है?",o:["तोता","मोर","कबूतर","हंस"],a:1},
+  {q:"संयुक्त राष्ट्र संघ की स्थापना किस वर्ष हुई?",o:["1919","1945","1950","1965"],a:1}
+ ],
+ "विज्ञान":[
+  {q:"पौधे अपना भोजन किस प्रक्रिया से बनाते हैं?",o:["श्वसन","प्रकाश संश्लेषण","वाष्पीकरण","पाचन"],a:1},
+  {q:"पानी का रासायनिक सूत्र क्या है?",o:["CO₂","O₂","H₂O","NaCl"],a:2},
+  {q:"मानव शरीर में रक्त पंप करने वाला अंग कौन-सा है?",o:["फेफड़ा","हृदय","गुर्दा","यकृत"],a:1},
+  {q:"सूर्य के सबसे निकट ग्रह कौन-सा है?",o:["शुक्र","पृथ्वी","बुध","मंगल"],a:2},
+  {q:"सांस लेने के लिए मनुष्य मुख्य रूप से कौन-सी गैस उपयोग करता है?",o:["नाइट्रोजन","ऑक्सीजन","कार्बन डाइऑक्साइड","हीलियम"],a:1},
+  {q:"बल की SI इकाई क्या है?",o:["जूल","वाट","न्यूटन","पास्कल"],a:2},
+  {q:"सामान्य वायुदाब पर पानी कितने °C पर उबलता है?",o:["50","75","100","120"],a:2},
+  {q:"मानव शरीर का सबसे बड़ा अंग कौन-सा है?",o:["हृदय","त्वचा","फेफड़ा","मस्तिष्क"],a:1},
+  {q:"पौधों की पत्तियों का हरा रंग किसके कारण होता है?",o:["हीमोग्लोबिन","क्लोरोफिल","आयोडीन","कैल्शियम"],a:1},
+  {q:"ध्वनि किस माध्यम में यात्रा नहीं कर सकती?",o:["हवा","पानी","ठोस","निर्वात"],a:3},
+  {q:"विद्युत धारा की SI इकाई क्या है?",o:["वोल्ट","एम्पियर","ओम","कूलॉम"],a:1},
+  {q:"मानव शरीर में हड्डियों की संख्या सामान्यतः कितनी होती है?",o:["206","201","212","300"],a:0},
+  {q:"पृथ्वी का प्राकृतिक उपग्रह कौन-सा है?",o:["सूर्य","चंद्रमा","मंगल","शुक्र"],a:1},
+  {q:"किस विटामिन का निर्माण त्वचा में सूर्य के प्रकाश से हो सकता है?",o:["विटामिन A","विटामिन B12","विटामिन C","विटामिन D"],a:3},
+  {q:"किस धातु को सामान्य ताप पर तरल अवस्था में पाया जाता है?",o:["लोहा","तांबा","पारा","एल्युमिनियम"],a:2},
+  {q:"प्रकाश की गति सबसे अधिक किसमें होती है?",o:["पानी","काँच","हवा","निर्वात"],a:3},
+  {q:"अम्ल का pH सामान्यतः कितना होता है?",o:["7 से कम","7","7 से अधिक","14 से अधिक"],a:0},
+  {q:"मानव शरीर में भोजन का अधिकांश अवशोषण कहाँ होता है?",o:["आमाशय","छोटी आंत","बड़ी आंत","मुख"],a:1},
+  {q:"चुंबक के समान ध्रुव क्या करते हैं?",o:["आकर्षित","प्रतिकर्षित","नष्ट","गर्म"],a:1},
+  {q:"कार्बन डाइऑक्साइड का सूत्र क्या है?",o:["CO","CO₂","C₂O","O₂C₂"],a:1}
+ ],
+ "गणित":[
+  {q:"12 × 8 कितना होता है?",o:["86","92","96","108"],a:2},
+  {q:"एक त्रिभुज के कोणों का योग कितना होता है?",o:["90°","180°","270°","360°"],a:1},
+  {q:"200 का 25% कितना है?",o:["25","40","50","75"],a:2},
+  {q:"15 + 27 कितना है?",o:["40","41","42","43"],a:2},
+  {q:"144 का वर्गमूल क्या है?",o:["10","11","12","14"],a:2},
+  {q:"7 × 9 कितना है?",o:["56","63","72","79"],a:1},
+  {q:"एक दर्जन में कितनी वस्तुएँ होती हैं?",o:["10","12","18","24"],a:1},
+  {q:"1 किलोमीटर में कितने मीटर होते हैं?",o:["100","500","1000","10,000"],a:2},
+  {q:"0.5 को भिन्न में कैसे लिखेंगे?",o:["1/4","1/2","2/3","3/4"],a:1},
+  {q:"यदि x + 5 = 12, तो x कितना है?",o:["5","6","7","8"],a:2},
+  {q:"एक वर्ग की कितनी भुजाएँ होती हैं?",o:["3","4","5","6"],a:1},
+  {q:"50 का 10% कितना है?",o:["2","5","10","15"],a:1},
+  {q:"9 का वर्ग कितना है?",o:["18","27","72","81"],a:3},
+  {q:"सबसे छोटी अभाज्य संख्या कौन-सी है?",o:["0","1","2","3"],a:2},
+  {q:"3/4 का दशमलव रूप क्या है?",o:["0.25","0.5","0.6","0.75"],a:3},
+  {q:"एक आयत का क्षेत्रफल किससे मिलता है?",o:["लंबाई + चौड़ाई","2 × (लंबाई + चौड़ाई)","लंबाई × चौड़ाई","लंबाई ÷ चौड़ाई"],a:2},
+  {q:"20 का  आधा कितना है?",o:["5","10","15","20"],a:1},
+  {q:"1000 ग्राम कितने किलोग्राम होते हैं?",o:["0.1","1","10","100"],a:1},
+  {q:"यदि 5x = 35, तो x कितना है?",o:["5","6","7","8"],a:2},
+  {q:"एक समकोण कितने डिग्री का होता है?",o:["45°","60°","90°","180°"],a:2}
+ ],
+ "अंग्रेज़ी":[
+  {q:"'Happy' का समानार्थी शब्द कौन-सा है?",o:["Sad","Joyful","Angry","Tired"],a:1},
+  {q:"'Go' का past tense क्या है?",o:["Goed","Gone","Went","Going"],a:2},
+  {q:"सही article चुनें: ___ apple",o:["A","An","The only","No article"],a:1},
+  {q:"'Big' का opposite क्या है?",o:["Large","Huge","Small","Tall"],a:2},
+  {q:"'Child' का plural क्या है?",o:["Childs","Children","Childes","Childrens"],a:1},
+  {q:"सही spelling चुनें।",o:["Beautifull","Beutiful","Beautiful","Beautifal"],a:2},
+  {q:"'I am' का short form क्या है?",o:["I'm","Ims","I'am","Ive"],a:0},
+  {q:"'Book' किस प्रकार का शब्द है?",o:["Verb","Noun","Adverb","Preposition"],a:1},
+  {q:"'Quickly' किस प्रकार का शब्द है?",o:["Noun","Pronoun","Adverb","Verb"],a:2},
+  {q:"'They' किस प्रकार का शब्द है?",o:["Pronoun","Adjective","Verb","Article"],a:0},
+  {q:"'Hot' का opposite क्या है?",o:["Warm","Cold","Heat","Boil"],a:1},
+  {q:"'Write' का past tense क्या है?",o:["Writed","Written","Wrote","Writing"],a:2},
+  {q:"सही वाक्य चुनें।",o:["She are happy.","She is happy.","She am happy.","She be happy."],a:1},
+  {q:"'Mouse' का plural क्या है?",o:["Mouses","Mices","Mouse","Mice"],a:3},
+  {q:"'Begin' का समानार्थी शब्द क्या है?",o:["Start","Finish","Close","Stop"],a:0},
+  {q:"'Beautiful' का अर्थ क्या है?",o:["सुंदर","कठिन","तेज़","कमज़ोर"],a:0},
+  {q:"रिक्त स्थान भरें: He ___ a student.",o:["am","are","is","be"],a:2},
+  {q:"'Yesterday' किस समय को बताता है?",o:["भविष्य","वर्तमान","बीता हुआ समय","आने वाला सप्ताह"],a:2},
+  {q:"'Good' का comparative form क्या है?",o:["Gooder","Best","Better","More good"],a:2},
+  {q:"'We' का हिंदी अर्थ क्या है?",o:["मैं","हम","वे","तुम"],a:1}
+ ]
+};
+const emojis=["🌍","🔬","➗","🔤"];
+let current=[],index=0,score=0,chosen=null,category="",timeLeft=15,timerId=null;
+function readSavedNumber(key){try{return Number(localStorage.getItem(key)||0)}catch(e){return 0}}
+function saveNumber(key,value){try{localStorage.setItem(key,String(value))}catch(e){}}
+let attempts=readSavedNumber("qd_attempts"),best=readSavedNumber("qd_best");
+
+function updateTimer(){document.getElementById("timerText").textContent=timeLeft+" सेकंड";document.getElementById("timerBar").style.width=(timeLeft/15*100)+"%";document.getElementById("timerBar").classList.toggle("low",timeLeft<=5)}
+function stopTimer(){if(timerId!==null){clearInterval(timerId);timerId=null}}
+function startTimer(){timeLeft=15;updateTimer();timerId=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){stopTimer();if(chosen===null){chosen=-1;let q=current[index];document.querySelectorAll(".option").forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("correct")});document.getElementById("feedback").textContent="समय समाप्त! सही जवाब: "+q.o[q.a];document.getElementById("next").disabled=false}}},1000)}
+
+function stats(){document.getElementById("attempts").textContent=attempts;document.getElementById("best").textContent=best+"%";renderHistory()}
+function readHistory(){try{let x=JSON.parse(localStorage.getItem("qd_score_history")||"[]");return Array.isArray(x)?x:[]}catch(e){return []}}
+function renderHistory(){let h=readHistory();let lb=document.getElementById("leaderboard"),sh=document.getElementById("scoreHistory");if(!lb||!sh)return;let sorted=[...h].sort((a,b)=>b.pct-a.pct||b.timestamp-a.timestamp).slice(0,10);lb.innerHTML=sorted.length?"":"<p class=muted>अभी कोई टेस्ट पूरा नहीं हुआ है।</p>";sorted.forEach((x,i)=>{let d=document.createElement("div");d.className="history-item";let left=document.createElement("div");left.textContent=(i+1)+". "+x.name;let sub=document.createElement("small");sub.textContent=x.subject;left.appendChild(sub);let right=document.createElement("strong");right.textContent=x.pct+"%";d.append(left,right);lb.appendChild(d)});let recent=h.slice().reverse().slice(0,10);sh.innerHTML=recent.length?"":"<p class=muted>आपके टेस्ट यहाँ दिखाई देंगे।</p>";recent.forEach(x=>{let d=document.createElement("div");d.className="history-item";let left=document.createElement("div");left.textContent=x.subject;let sub=document.createElement("small");sub.textContent=new Date(x.timestamp).toLocaleString("hi-IN");left.appendChild(sub);let right=document.createElement("strong");right.textContent=x.score+"/"+x.total+" · "+x.pct+"%";d.append(left,right);sh.appendChild(d)})}
+function loadProfile(){try{let n=localStorage.getItem("qd_student_name")||"";document.getElementById("studentName").value=n;document.getElementById("welcome").textContent=n?"नमस्ते, "+n+"! 👋":"नमस्ते! 👋 अपना नाम लिखें"}catch(e){}}
+function saveProfile(){let input=document.getElementById("studentName");let n=input.value.trim();if(!n){document.getElementById("welcome").textContent="कृपया पहले अपना नाम लिखें।";return}try{localStorage.setItem("qd_student_name",n)}catch(e){}document.getElementById("welcome").textContent="नमस्ते, "+n+"! 👋"}
+
+function init(){loadProfile();const box=document.getElementById("subjects");Object.keys(data).forEach((s,i)=>{let b=document.createElement("button");b.className="subject";b.innerHTML=`<span class="emoji">${emojis[i]}</span><strong>${s}</strong><small>${data[s].length} प्रश्न</small>`;b.onclick=()=>start(s);box.appendChild(b)});stats()}
+function start(s){stopTimer();category=s;current=data[s];index=0;score=0;document.getElementById("home").style.display="none";document.getElementById("result").style.display="none";document.getElementById("quiz").style.display="block";showQuestion()}
+function showQuestion(){stopTimer();chosen=null;let q=current[index];document.getElementById("category").textContent=category;document.getElementById("counter").textContent=`प्रश्न ${index+1}/${current.length}`;document.getElementById("bar").style.width=(index/current.length*100)+"%";document.getElementById("question").textContent=q.q;document.getElementById("feedback").textContent="";document.getElementById("next").disabled=true;document.getElementById("next").textContent=index===current.length-1?"रिजल्ट देखें":"अगला प्रश्न";let box=document.getElementById("options");box.innerHTML="";q.o.forEach((v,i)=>{let b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>choose(i,b);box.appendChild(b)});startTimer()}
+function choose(i,btn){if(chosen!==null)return;stopTimer();chosen=i;let q=current[index];let opts=[...document.querySelectorAll(".option")];opts.forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("correct");if(n===i&&i!==q.a)b.classList.add("wrong")});if(i===q.a){score++;document.getElementById("feedback").textContent="सही जवाब! बहुत बढ़िया 🎉"}else{document.getElementById("feedback").textContent="सही जवाब: "+q.o[q.a]}document.getElementById("next").disabled=false}
+function nextQuestion(){if(chosen===null)return;if(index<current.length-1){index++;showQuestion()}else finish()}
+function finish(){stopTimer();let pct=Math.round(score/current.length*100);attempts++;best=Math.max(best,pct);saveNumber("qd_attempts",attempts);saveNumber("qd_best",best);let history=readHistory();let student="विद्यार्थी";try{student=localStorage.getItem("qd_student_name")||student}catch(e){}history.push({name:student,subject:category,score:score,total:current.length,pct:pct,timestamp:Date.now()});try{localStorage.setItem("qd_score_history",JSON.stringify(history.slice(-100)))}catch(e){}stats();document.getElementById("quiz").style.display="none";document.getElementById("result").style.display="block";document.getElementById("score").textContent=pct+"%";document.getElementById("resultText").textContent=`तुमने ${current.length} में से ${score} सही जवाब दिए। ${pct>=70?"शानदार प्रयास!": "अच्छा प्रयास! अभ्यास जारी रखो।"}`}
+function goHome(){stopTimer();document.getElementById("quiz").style.display="none";document.getElementById("result").style.display="none";document.getElementById("home").style.display="block";stats()}
+init();
+</script>
+</body></html>
